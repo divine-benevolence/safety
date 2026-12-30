@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><title>One machine in one place</title><base href="../"><style>body{margin:0;background:#000}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js","three/addons/loaders/GLTFLoader.js":"./assets/vendor/GLTFLoader.js","three/addons/loaders/EXRLoader.js":"./assets/vendor/EXRLoader.js","three/addons/libs/meshopt_decoder.module.js":"./assets/vendor/meshopt_decoder.module.js"}}</script>
+<script type=module>
+import {createWorld} from './assets/js/world.js';import {load} from './assets/js/hangar.js';import {DOMAINS} from './assets/js/data.js';
+const w=createWorld(document.getElementById('c'));window.w=w;let cur=null;
+window.shot=async(o)=>{w.resize(innerWidth,innerHeight,1);if(o.q)w.setQuality(o.q);await w.ready(o.set.kind);w.set(o.set);let m=null;if(o.item){const d=DOMAINS.find(d=>d.id===o.d),it=o.item==='iss'?{id:'iss',model:'iss-p'}:d.items.find(i=>i.id===o.item);m=await load(it,o.d);if(cur)w.rig.remove(cur);cur=m;w.rig.add(m);m.position.set(...(o.at||[0,0,0]));m.rotation.set(...(o.rot||[0,0,0]));if(o.set.kind==='bench'||o.set.wreck){m.position.y+=m.userData.half.y;}if(o.set.wreck)w.sand.position.y=o.sand||2}
+const a=o.az*Math.PI/180,e=o.el*Math.PI/180,D=o.dist||42;const pos=[Math.cos(a)*Math.cos(e)*D,Math.sin(e)*D,Math.sin(a)*Math.cos(e)*D],l=o.look||[0,0,0];const t0=performance.now();for(let i=0;i<(o.n||14);i++)w.frame(.016,{pos:pos.map((x,i)=>x+l[i]),look:l,shift:o.shift||[-.12,0],fov:o.fov});return Math.round((performance.now()-t0)/(o.n||14))};window.ready=1;
+</script>

@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>Draw a machine</title>
+<!-- The four machines without a free model, built from published sizes. Run by draw.js. -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+const mat=(name,c,r=.5,m=0)=>new T.MeshStandardMaterial({name,color:c,roughness:r,metalness:m,side:T.DoubleSide});
+/* grid: a surface from a function f(u,v)→[x,y,z] */
+function grid(f,nu,nv,m,wrap){const P=[],I=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)P.push(...f(i/nu,j/nv));for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;I.push(a,b,a+1,b,b+1,a+1)}const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();{/* outwards */const p=g.attributes.position,n=g.attributes.normal;let c=[0,0,0],d=0;for(let i=0;i<p.count;i++){c[0]+=p.getX(i);c[1]+=p.getY(i);c[2]+=p.getZ(i)}c=c.map(x=>x/p.count);for(let i=0;i<p.count;i++)d+=(p.getX(i)-c[0])*n.getX(i)+(p.getY(i)-c[1])*n.getY(i)+(p.getZ(i)-c[2])*n.getZ(i);if(m.name==='window'||m.name==='dark'&&!wrap)d=0,(()=>{for(let i=0;i<p.count;i++)d+=n.getY(i)})();if(d<0){for(let i=0;i<I.length;i+=3)[I[i+1],I[i+2]]=[I[i+2],I[i+1]];g.setIndex(I);g.computeVertexNormals()}}
+ if(wrap){const n=g.attributes.normal;for(let i=0;i<=nu;i++){const a=i*(nv+1),b=a+nv;const v=new T.Vector3().fromBufferAttribute(n,a).add(new T.Vector3().fromBufferAttribute(n,b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z)}}return new T.Mesh(g,m)}
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const pl=(pts,x)=>{for(let i=1;i<pts.length;i++)if(x<=pts[i][0]){const[a,b]=[pts[i-1],pts[i]];return lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}return pts.at(-1)[1]};
+const foil=u=>{/* u 0..1 around: upper LE→TE, lower TE→LE */const up=u<.5,c=up?u*2:2-u*2,x=(1-Math.cos(c*Math.PI))/2;const y=5*(.2969*Math.sqrt(x)-.126*x-.3516*x*x+.2843*x**3-.1036*x**4);return[x,up?y:-y]};
+const G={
+b21(){const g=new T.Group,half=22,m=mat('skin','#9ba1a6',.55),dark=mat('window','#0a0c0e',.12);
+ const LE=z=>8.3-Math.abs(z)*.655,TE=z=>{const a=Math.abs(z);return pl([[0,-8.3],[8.6,-2.6],[21.2,-10.9],[22,-6.2]],a)};
+ const th=a=>.55+2.3*Math.exp(-((a/3.1)**2))+1.15*Math.exp(-(((a-4.6)/1.8)**2))*.8;
+ const surf=(u,v)=>{const s=(u*2-1),z=Math.sign(s)*half*Math.abs(s)**1.25,a=Math.abs(z),le=LE(z),te=Math.min(TE(z),le-.05),c=le-te;const[x,y]=foil(v);const tip=Math.sqrt(cl((22-a)/.9));let t=Math.min(th(a),c*.19)*tip;let yy=y*t*(y>0?1.12:.62);
+  /* the cockpit and the two buried engines swell out of the upper side */
+  if(y>0){yy+=.62*Math.exp(-((a/1.35)**2))*sm(0,.16,x)*(1-sm(.2,.72,x));yy+=.42*Math.exp(-(((a-4.3)/1.25)**2))*sm(.2,.36,x)*(1-sm(.42,.95,x))}
+  return[le-x*c,yy+a*.012,z]};
+ g.add(grid(surf,170,110,m));
+ const patch=(u0,u1,v0,v1)=>grid((p,q)=>{const r=surf(lerp(u0,u1,p),lerp(v0,v1,q));r[1]+=.018;return r},14,10,dark);
+ const U=z=>.5+Math.sign(z)*.5*(Math.abs(z)/half)**(1/1.25);
+ g.add(patch(U(-.85),U(-.08),.135,.158),patch(U(.08),U(.85),.135,.158),patch(U(-1.45),U(-1.0),.15,.172),patch(U(1.0),U(1.45),.15,.172));
+ const intake=s=>grid((p,q)=>{const z=s*lerp(3.4,5.4,p),r=surf(U(z),lerp(.165,.186,q));r[1]+=.02;return r},12,6,mat('dark','#08090a',.9));g.add(intake(1),intake(-1));return g},
+hull(prof,m,ky=1){/* prof: [[x,r]...] stern to bow */const x0=prof[0][0],x1=prof.at(-1)[0];const cr=x=>{let i=1;while(i<prof.length-1&&x>prof[i][0])i++;const a=prof[Math.max(0,i-2)],b=prof[i-1],c=prof[i],d=prof[Math.min(prof.length-1,i+1)],t=(x-b[0])/(c[0]-b[0]),m1=(c[1]-a[1])/((c[0]-a[0])||1)*(c[0]-b[0]),m2=(d[1]-b[1])/((d[0]-b[0])||1)*(c[0]-b[0]);const t2=t*t,t3=t2*t;return Math.max(0,(2*t3-3*t2+1)*b[1]+(t3-2*t2+t)*m1+(-2*t3+3*t2)*c[1]+(t3-t2)*m2)};
+ return grid((u,v)=>{let x=lerp(x0,x1,u);/* a round bow */const L=x1-x0;const e=.09*L;let r;if(x>x1-e){const k=(x-(x1-e))/e;const q=Math.sin(k*Math.PI/2);x=x1-e+q*e;r=cr(x1-e)*Math.sqrt(Math.max(0,1-((q))**2))}else r=cr(x);const a=v*2*Math.PI;return[x,Math.sin(a)*r*ky,Math.cos(a)*r]},150,72,m,1)},
+fin(x,y0,y1,c0,c1,t,m,sweep=0,axis='y',z0=0,round=.12){/* a foil that stands up (y) or sticks out (z) */const g=new T.Group;const f=(u,v)=>{const h=lerp(0,1,u),k=1-round*Math.max(0,(h-.8)/.2)**2,c=lerp(c0,c1,h)*k,[a,b]=foil(v);const px=x-sweep*h+c*(.5-a)*1,w=b*t*lerp(1,.8,h)*k,q=lerp(y0,y1,h);return axis==='y'?[px,q,z0+w]:[px,z0+w,q]};g.add(grid(f,16,36,m));g.add(grid((u,v)=>{const p=f(1,v),c=f(1,.25),d=f(1,.75),mx=[(c[0]+d[0])/2,(c[1]+d[1])/2,(c[2]+d[2])/2];return p.map((q,i)=>lerp(q,mx[i],u))},3,36,m));return g},
+prop(x,r,n,m,skew=.6){const g=new T.Group;for(let i=0;i<n;i++){const b=grid((u,v)=>{const q=lerp(.12,1,u)*r,w=.34*r*Math.sin(Math.PI*cl(u*.86+.1))**.8,a=skew*u*u+(v-.5)*w/q*.8;return[x+(v-.5)*w*.75,Math.cos(a)*q,Math.sin(a)*q]},14,6,m);b.rotation.x=i/n*2*Math.PI;g.add(b)}const c=new T.Mesh(new T.ConeGeometry(r*.15,r*.7,20),m);c.rotation.z=Math.PI/2;c.position.x=x-r*.1;g.add(c);return g},
+nautilus(){const g=new T.Group,m=mat('hull','#2b2f31',.62),lo=mat('hull','#2b2f31',.62),br=mat('bronze','#7d6236',.4,.8);
+ g.add(G.hull([[-48.7,.35],[-44,1.35],[-36,2.7],[-24,3.9],[-8,4.2],[20,4.2],[34,3.95],[42,3.2],[48.7,2.2]],m));
+ /* the flat casing on top, which Nautilus still had from the days of surface running */
+ g.add(grid((u,v)=>{const x=lerp(-38,46,u),w=2.1*Math.sqrt(cl((x+38)/12))*Math.sqrt(cl((46.6-x)/9)),h=lerp(3.6,4.75,cl((x+38)/20))-1.4*sm(38,47,x),a=lerp(-1,1,v);return[x,h-.9*a**6,a*w*1.25]},90,18,m));
+ g.add(G.fin(10,3.8,9.2,12.5,11,1.25,m,-.3));for(const[z,h]of[[12.2,3.2],[11,2.2],[9.6,3.8],[8.2,1.6]]){const c=new T.Mesh(new T.CylinderGeometry(.13,.16,h,10),m);c.position.set(z,9.2+h/2-.1,0);g.add(c)}
+ for(const s of[1,-1]){g.add(G.fin(39.5,s*2.4,s*6.4,3,2.3,.24,m,.3,'z',1.4));g.add(G.fin(-43,s*1,s*6,4,2.6,.3,m,.8,'z',0))}g.add(G.fin(-43.6,.8,5.4,4,2.8,.3,m,.8));g.add(G.fin(-43.6,-.8,-5,4,2.8,.3,m,.8));
+ for(const s of[1,-1]){const p=G.prop(-47.2,1.55,5,br);p.position.z=s*2.3;p.position.y=-.2;g.add(p);const c=new T.Mesh(new T.CylinderGeometry(.2,.2,7,10),m);c.rotation.z=Math.PI/2;c.position.set(-43.6,-.2,s*2.3);g.add(c)}return g},
+virginia(){const g=new T.Group,m=mat('hull','#23272a',.68),d=mat('dark','#101214',.8);
+ g.add(G.hull([[-57.5,.7],[-52,1.75],[-44,3.2],[-34,4.5],[-26,5.05],[0,5.18],[36,5.18],[48,5.05],[57.5,4.6]],m));
+ g.add(G.fin(27,4.6,10.4,12.2,11,1.15,m,-.2));/* the small fillet at the foot of the sail */g.add(grid((u,v)=>{const x=lerp(33,38.5,u),h=lerp(1.6,0,sm(0,1,u)),a=lerp(-1,1,v);return[x,4.9+h*(1-a*a),a*lerp(1.05,.3,u)]},16,12,m));
+ for(const[x,h]of[[29.8,2.6],[28.2,3.9],[26.6,1.6],[25.2,3.2]]){const c=new T.Mesh(new T.CylinderGeometry(.16,.19,h,10),m);c.position.set(x,10.3+h/2,0);g.add(c)}
+ for(const s of[1,-1]){g.add(G.fin(41,s*4.2,s*8,3.2,2.6,.24,m,.4,'z',.6));g.add(G.fin(-47.4,s*2,s*8,5,3.2,.34,m,1.2,'z',0));g.add(G.fin(-47.4,s*7.8,s*8.1,3.6,3.4,.9,m,0,'z',0))}
+ g.add(G.fin(-47.4,2,8,5,3.4,.34,m,1));g.add(G.fin(-47.4,-2,-7,5,3.4,.34,m,1));
+ /* the pump-jet: a ring around the last metres */g.add(grid((u,v)=>{const a=v*2*Math.PI,k=u*2,o=k<1,x=lerp(-53,-59,o?k:2-k),r=o?lerp(2.75,2.0,k):lerp(1.8,2.55,k-1);return[x,Math.sin(a)*r,Math.cos(a)*r]},16,48,m,1));for(let i=0;i<9;i++){const b=G.fin(-54.6,1,2.6,1.6,1.6,.12,d);b.rotation.x=i/9*2*Math.PI;g.add(b)}
+ for(const s of[-1,1]){const h=new T.Mesh(new T.CylinderGeometry(1.15,1.15,.06,40),d);h.position.set(44+s*1.4,5.12,0);g.add(h)}for(const x of[8,-14]){const h=new T.Mesh(new T.CylinderGeometry(.42,.42,.05,30),d);h.position.set(x,5.19,0);g.add(h)}return g},
+holland(){const g=new T.Group,m=mat('hull','#4a4a44',.5,.2),br=mat('bronze','#7d6236',.4,.8);
+ g.add(G.hull([[-8.2,.12],[-7,.42],[-5,.95],[-2.5,1.42],[0,1.56],[3,1.45],[5.6,1.1],[8.2,.6]],m,1.02));
+ const t=new T.Mesh(new T.CylinderGeometry(.33,.38,.75,28),m);t.position.set(.9,1.85,0);g.add(t);const l=new T.Mesh(new T.SphereGeometry(.34,24,10,0,7,0,1.57),m);l.scale.y=.4;l.position.set(.9,2.22,0);g.add(l);
+ g.add(grid((u,v)=>{const x=lerp(-5.4,5.6,u),a=lerp(-1,1,v),w=.42*Math.sqrt(cl((x+5.4)/1.4))*Math.sqrt(cl((5.6-x)/1.4));return[x,1.18+.42*Math.cos(x*.24)-.18*a**4,a*w*1.2]},50,10,m));
+ for(const s of[1,-1])g.add(G.fin(-6.9,s*.25,s*1.35,1.1,.8,.1,m,.1,'z',0));g.add(G.fin(-6.9,.25,1.45,1.1,.8,.1,m,.1));g.add(G.fin(-6.9,-.25,-1.4,1.1,.8,.1,m,.1));g.add(G.prop(-8.1,.62,3,br,.25));return g}};
+window.gen=async k=>{const buf=await new GLTFExporter().parseAsync(G[k](),{binary:true});let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};window.ready=1</script>
