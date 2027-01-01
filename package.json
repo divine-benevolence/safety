@@ -2,6 +2,6 @@
   "name": "safety",
   "private": true,
   "description": "Only for tools/. The site itself needs no build and no packages.",
-  "scripts": { "serve": "python3 -m http.server 8125", "test": "node tools/gestures.mjs && node tools/test.js", "plans": "node tools/plans.js" },
+  "scripts": { "serve": "python3 -m http.server 8125", "test": "node tools/stamp.mjs check && node tools/gestures.mjs && node tools/test.js", "stamp": "node tools/stamp.mjs", "plans": "node tools/plans.js" },
   "devDependencies": { "@gltf-transform/core": "^4", "@gltf-transform/extensions": "^4", "@gltf-transform/functions": "^4", "meshoptimizer": "^1.3.0", "playwright": "*", "sharp": "*", "three": "0.180.0", "three-mesh-bvh": "^0.10.0" }
 }

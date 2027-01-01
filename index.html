@@ -19,8 +19,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3Epath%7Bstroke:%230E0E0E%7D@media(prefers-color-scheme:dark)%7Bpath%7Bstroke:%23F5F5F5%7D%7D%3C/style%3E%3Cpath d='M33 5Q30 31.5 15.7 54Q40.7 43.7 58.2 23Q32 17 6.3 25Q29.7 35.2 45.8 55' fill='none' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/b612.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/b612-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/app.css">
-<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js","three/addons/loaders/GLTFLoader.js":"./assets/vendor/GLTFLoader.js","three/addons/loaders/EXRLoader.js":"./assets/vendor/EXRLoader.js","three/addons/libs/meshopt_decoder.module.js":"./assets/vendor/meshopt_decoder.module.js"}}</script>
+<link rel="stylesheet" href="assets/css/app.css?v=f68ac64a0c">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js","three/addons/loaders/GLTFLoader.js":"./assets/vendor/GLTFLoader.js","three/addons/loaders/EXRLoader.js":"./assets/vendor/EXRLoader.js","three/addons/libs/meshopt_decoder.module.js":"./assets/vendor/meshopt_decoder.module.js","./assets/js/app.js":"./assets/js/app.js?v=f68ac64a0c","./assets/js/cartridges.js":"./assets/js/cartridges.js?v=f68ac64a0c","./assets/js/credits.js":"./assets/js/credits.js?v=f68ac64a0c","./assets/js/data.js":"./assets/js/data.js?v=f68ac64a0c","./assets/js/hands.js":"./assets/js/hands.js?v=f68ac64a0c","./assets/js/hangar.js":"./assets/js/hangar.js?v=f68ac64a0c","./assets/js/plans.js":"./assets/js/plans.js?v=f68ac64a0c","./assets/js/post.js":"./assets/js/post.js?v=f68ac64a0c","./assets/js/sky.js":"./assets/js/sky.js?v=f68ac64a0c","./assets/js/track.js":"./assets/js/track.js?v=f68ac64a0c","./assets/js/window.js":"./assets/js/window.js?v=f68ac64a0c","./assets/js/world.js":"./assets/js/world.js?v=f68ac64a0c"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
@@ -32,7 +32,7 @@
 <header id="top">
   <a class="brand" href="https://divine-benevolence.github.io/">Karamjot Singh</a>
   <div id="views" role="group" aria-label="How to look at it"></div>
-  <button id="see3d" type="button" aria-pressed="false">See in 3D</button>
+  <button id="see3d" type="button" aria-pressed="false" hidden>See in 3D</button>
   <label id="order">Order <select id="sort" aria-label="Order of the machines"></select></label>
 </header>
 
@@ -42,6 +42,6 @@
 <p id="load" role="status" aria-live="polite"></p>
 
 <noscript><p class="nojs">This page draws its machines with JavaScript. The full text is in the <a href="https://github.com/divine-benevolence/safety">repository</a>.</p></noscript>
-<script type="module" src="assets/js/app.js"></script>
+<script type="module" src="assets/js/app.js?v=f68ac64a0c"></script>
 </body>
 </html>

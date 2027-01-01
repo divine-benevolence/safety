@@ -49,7 +49,7 @@ cd safety
 python3 -m http.server 8125
 ```
 
-Then open [localhost:8125](http://localhost:8125). There is no build step.
+Then open [localhost:8125](http://localhost:8125). There is no build step. After a change in `assets/js` or `assets/css`, run `node tools/stamp.mjs`, so that no browser mixes old files with new ones.
 
 ## Where things are
 
