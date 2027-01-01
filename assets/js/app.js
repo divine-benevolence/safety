@@ -6,6 +6,7 @@ import { CREDITS } from './credits.js';
 import { PLANS } from './plans.js';
 import { createWorld } from './world.js';
 import { load } from './hangar.js';
+import { createWindow } from './window.js';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], root = document.documentElement;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = t => { t = cl(t); return t * t * (3 - 2 * t); };
@@ -71,9 +72,9 @@ function whoPage(c) { const count = {}; real.forEach(d => d.items.forEach(i => (
   return `<div class="sheet"><h2>What ${esc(land(c))} has</h2><p>${all} of the machines on this site, by December 2026. Airliners are left out, because airlines own them. Where hundreds of countries use something, such as a cartridge, only some are listed, so a missing flag does not prove anything.</p>${has.map(([d, l]) => `<h3 style="margin-top:30px">${esc(d.name)}</h3><div class="has">${l.map(i => `<a href="#${d.id}/${i.id}"><span class="pic"><img src="${plan(i)}" alt="" loading="lazy"></span>${esc(i.name)}</a>`).join('')}</div>`).join('')}<h3 style="margin-top:46px">Choose another country</h3><ul class="world-flags">${L.map(([k, n]) => `<li><a href="#who/${k}"${k === c ? ' aria-current="true"' : ''}><img src="assets/flags/${k}.svg" alt="" loading="lazy">${esc(land(k))}, ${n}</a></li>`).join('')}</ul></div>${foot()}`; }
 function sourcesPage() { const L = Object.entries(CREDITS); const by = {}; L.forEach(([, c]) => (by[c[1]] ??= []).push(c));
   return `<div class="sheet"><h2>Sources and credits</h2><p>This site stands on work that other people gave away.</p><h3 style="margin-top:34px">The machines</h3><p class="small" style="max-width:66ch;margin-top:8px">Found through <a href="https://objaverse.allenai.org/">Objaverse</a>. For this site they were turned, brought to their true length, thinned out, and given new surfaces. Landing gear was raised where they fly high, and a few political symbols on wartime tails were painted over. The B-21, USS Holland, USS Nautilus, the Virginia class and all cartridges but one were modelled here from published sizes. CC BY means <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>.</p><ul class="cred">${Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([n, l]) => `<li><b>${esc(n)}</b> (${{ by: 'CC BY', cc0: 'public domain', 'by-sa': 'CC BY-SA' }[l[0][2]]}): ${l.map(c => `<a href="${esc(c[3])}">${esc(c[0])}</a>`).join(', ')}</li>`).join('')}</ul>
-  <h3 style="margin-top:34px">The places</h3><ul class="cred"><li><b>The valley.</b> Contains modified Copernicus Sentinel data, 26 October 2022, from the open <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2 archive</a>. Heights from the <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> of Mapzen and others (SRTM and more).</li><li><b>The Earth.</b> Maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (CC BY 4.0), based on NASA data.</li><li><b>The sky.</b> Computed after Sébastien Hillaire, “A Scalable and Production Ready Sky and Atmosphere Rendering Technique”, 2020.</li><li><b>The light in the workshop.</b> A photograph from <a href="https://polyhaven.com/">Poly Haven</a> (CC0).</li></ul>
+  <h3 style="margin-top:34px">The places</h3><ul class="cred"><li><b>The clouds.</b> Photographs from space: the Great Bahama Bank by day (7 January 2023), the Norwegian Sea in the evening (26 January 2023) and the sea off Namibia by night (19 July 2023, lit here by the Moon). Contains modified Copernicus Sentinel data, from the open <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2 archive</a>. Their heights are estimated from the pictures.</li><li><b>The Earth.</b> The Bahamas, Florida and Cuba on 9 April 2024, 15:00 UTC, by the <a href="https://registry.opendata.aws/noaa-goes/">GOES-16</a> satellite of NOAA. It has no green sensor, so green is worked out from blue, red and near infrared.</li><li><b>The valley.</b> Contains modified Copernicus Sentinel data, 26 October 2022. Heights from the <a href="https://registry.opendata.aws/copernicus-dem/">Copernicus DEM</a>, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</li><li><b>The sky.</b> Computed after Sébastien Hillaire, “A Scalable and Production Ready Sky and Atmosphere Rendering Technique”, 2020.</li><li><b>The table and its light.</b> Photographs from <a href="https://polyhaven.com/">Poly Haven</a> (CC0).</li></ul>
   <h3 style="margin-top:34px">The facts</h3><ul class="cred"><li><b>Numbers and owners.</b> The Wikipedia page named under each machine, read in December 2026. Makers’ figures are often rounded, and secret ones are estimates.</li><li><b>F-35.</b> <a href="https://www.f35.com/content/dam/lockheed-martin/aero/f35/documents/26-00130_001A%20F-35FastFacts_9_2026.pdf">Lockheed Martin fast facts</a>, September 2026.</li><li><b>B-21.</b> <a href="https://www.airandspaceforces.com/meink-air-force-plans-test-b-21-ellsworth/">Air &amp; Space Forces Magazine</a>, 2026.</li><li><b>Warheads.</b> <a href="https://fas.org/initiative/status-world-nuclear-forces/">Federation of American Scientists</a>, 2026.</li><li><b>New START.</b> <a href="https://www.armscontrol.org/act/2026-03/news/new-start-expires-us-urges-modernized-treaty">Arms Control Association</a>, March 2026.</li></ul>
-  <h3 style="margin-top:34px">Letters and tools</h3><ul class="cred"><li><a href="https://b612-font.com/">B612</a>, the typeface Airbus had made for cockpit screens (OFL).</li><li><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> (MIT).</li><li>Flags from <a href="https://github.com/lipis/flag-icons">flag-icons</a> (MIT).</li></ul></div>${foot()}`; }
+  <h3 style="margin-top:34px">Letters and tools</h3><ul class="cred"><li><a href="https://b612-font.com/">B612</a>, the typeface Airbus had made for cockpit screens (OFL).</li><li><a href="https://threejs.org/">three.js</a> (MIT) and <a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> (MIT).</li><li><a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker">MediaPipe</a> (Apache 2.0) finds your eyes and hands in 3D, on your own device.</li><li>Flags from <a href="https://github.com/lipis/flag-icons">flag-icons</a> (MIT).</li></ul></div>${foot()}`; }
 
 /* ── the world, if this browser can draw it ── */
 let W = null; try { W = createWorld($('#world'), { still: calm.matches }); } catch (e) { console.warn(e); root.classList.add('flat'); veil.style.opacity = 0; loadP.textContent = 'This browser cannot draw the 3D view, so you see each machine from above.'; }
@@ -85,7 +86,7 @@ let token = 0;
 async function go(first, hash) {
   const [v, d, sub] = parse(hash), my = ++token, moved = d !== D || v !== view || first; 
   if (!moved && v === '') { jump(sub); return; }
-  const swap = async () => { view = v; D = d; document.body.dataset.view = v || 'fly'; root.classList.toggle('flat', !!v || !W); root.dataset.place = v ? (v === 'who' || v === 'sources' ? 'orbit' : place(d)) : place(d);
+  const swap = async () => { if (v) { G?.leave(); main.style.transform = main.style.opacity = ''; delete main.dataset.o; } view = v; D = d; document.body.dataset.view = v || 'fly'; root.classList.toggle('flat', !!v || !W); root.dataset.place = v ? (v === 'who' || v === 'sources' ? 'orbit' : place(d)) : place(d);
     seq = d.items.length ? line(d) : []; items = seq.filter(i => !i.head);
     main.innerHTML = v === 'tree' ? treePage(d) : v === 'compare' ? comparePage(d) : v === 'who' ? whoPage(sub) : v === 'sources' ? sourcesPage() : d.items.length ? domainPage(d) : orbitPage(); chrome(); measureAll(); scrollTo(0, 0); if (!v) jump(sub, true); };
   if (!first && !v && W) { fall(d.alt); veil.style.transition = 'opacity .5s'; veil.style.opacity = 1; await new Promise(r => setTimeout(r, calm.matches ? 0 : 520)); if (my !== token) return; }
@@ -97,7 +98,7 @@ function jump(id, quiet) { const e = id && document.getElementById(id); if (e) {
 function chrome() {
   $('#views').innerHTML = VIEWS.map(([k, n]) => `<a href="#${k ? k + (k === 'who' ? '' : '/' + (D.items.length ? D.id : 'fighters')) : D.id}"${k === view ? ' aria-current="true"' : ''}>${n}</a>`).join('');
   $('#heights ul').innerHTML = DOMAINS.map(d => `<li><a href="#${view === 'tree' || view === 'compare' ? (d.items.length ? view + '/' + d.id : d.id) : d.id}"${d === D && (!view || view === 'tree' || view === 'compare') ? ' aria-current="true"' : ''}>${esc(d.short)}</a></li>`).join(''); const c = $('#heights [aria-current]'); if (c && narrow.matches) c.parentNode.parentNode.scrollLeft = c.offsetLeft - 120;
-  const o = $('#order'); o.style.display = !view && D.items.length ? '' : 'none'; $('#sort').innerHTML = Object.entries(ORDERS).filter(([k]) => canSort(D, k)).map(([k, n]) => `<option value="${k}"${k === order ? ' selected' : ''}>${n}</option>`).join('');
+  $('#see3d').hidden = !!view || !W; const o = $('#order'); o.style.display = !view && D.items.length ? '' : 'none'; $('#sort').innerHTML = Object.entries(ORDERS).filter(([k]) => canSort(D, k)).map(([k, n]) => `<option value="${k}"${k === order ? ' selected' : ''}>${n}</option>`).join('');
   years.innerHTML = !view ? items.map(i => `<a href="#${D.id}/${i.id}" class="${i.part}" title="${esc(i.name)}" aria-label="${esc(i.name)}">${esc(yr(i))}</a>`).join('') : ''; document.title = (view ? VIEWS.find(q => q[0] === view)?.[1] || 'Sources' : D.name) + ' · Safety';
 }
 function measureAll() { sections = $$('.item,[data-head],[data-intro],[data-end],[data-orbit]', main).map(e => ({ e, top: e.offsetTop, h: e.offsetHeight, item: e.classList.contains('item') ? items[+e.dataset.n] : null, orbit: e.dataset.orbit })); }
@@ -105,7 +106,8 @@ addEventListener('hashchange', e => { const h = new URL(e.newURL).hash; wrote = 
 main.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) location.hash = b.dataset.go; const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash) go(); });
 main.addEventListener('change', e => { if (e.target.id === 'metric') { metric = e.target.value; const y = scrollY; main.innerHTML = comparePage(D); scrollTo(0, y); $('#metric').focus(); } });
 years.addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); jump(a.hash.split('/')[1]); } });
-addEventListener('keydown', e => { if (view || e.target.closest('select,input,button') || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!k || !items.length) return; e.preventDefault(); const n = cl(items.indexOf(cur) + k, 0, items.length - 1); jump(items[n].id); });
+addEventListener('keydown', e => { if (view || e.target.closest('select,input,button') || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!k || !items.length) return; e.preventDefault(); step(k); });
+function step(k) { const i = items[cl(items.indexOf(cur) + k, 0, items.length - 1)], e = i && document.getElementById(i.id); if (!e) return; G?.on ? glide(e.offsetTop) : jump(i.id); }
 
 /* ── the altimeter ── */
 let alt = 408000, altTo = 408000; const setAlt = v => { altTo = v; if (calm.matches || view) alt = v; }; const fall = v => { altTo = v; };
@@ -125,7 +127,7 @@ function placeState(d, i) { /* the hour and the height for each machine */
     case 'orbit': return { kind: 'orbit', alt: 408, sunEl: 40, sunAz: 62 };
     case 'night': return { kind: 'night', alt: a, sunEl: 34, sunAz: 74 };
     case 'day': return { kind: 'day', alt: a, sunEl: 13 + 30 * Math.sin(Math.PI * cl(n * .92 + .02)), sunAz: 56 };
-    case 'evening': return { kind: 'evening', alt: Math.max(a, 2.6), sunEl: 7.5 - n * 3, sunAz: -12 };
+    case 'evening': return { kind: 'evening', alt: Math.max(a, 4.4), sunEl: 7.5 - n * 3, sunAz: -12 };
     case 'valley': return { kind: 'valley', alt: a, sunEl: 40, sunAz: 80 };
     case 'bench': return { kind: 'bench' };
     default: return { kind: 'sea', sea: Math.abs(i?.alt ?? 60), wreck: i?.id === 'u-85' };
@@ -138,10 +140,10 @@ const KEY = { wing: [[0, 56, 19, 1.06, 0], [.18, 50, 17, .98, 0], [.5, 90, 62, 1
 function pose(set, p) { let i = 1; while (i < set.length - 1 && p > set[i][0]) i++; const a = set[i - 1], b = set[i], t = ss((p - a[0]) / (b[0] - a[0])); return a.map((v, k) => mix(v, b[k], t)); }
 
 function scene(dt, now) {
-  const mid = scrollY + innerHeight * .5, s = sections.find(q => mid >= q.top && mid < q.top + q.h) || sections.at(-1); if (!s) return; const isOrbit = place(D) === 'orbit', p = cl((scrollY + innerHeight * .5 - s.top) / s.h), bench = place(D) === 'bench';
+  const g3 = G.frame(dt, now), mid = scrollY + innerHeight * .5, s = sections.find(q => mid >= q.top && mid < q.top + q.h) || sections.at(-1); if (!s) return; const isOrbit = place(D) === 'orbit', p = cl((scrollY + innerHeight * .5 - s.top) / s.h), bench = place(D) === 'bench';
   let target, enter = 1, leave = 0, q = p, rev = false;
   if (isOrbit) target = STATION; else if (s.item) { target = s.item; const e = innerHeight / s.h; enter = cl(p / (e * .42)); leave = cl((p - (1 - e * .3)) / (e * .3)); q = p; } else { const k = sections.indexOf(s); const nx = sections.slice(k).find(x => x.item)?.item, pv = sections.slice(0, k).reverse().find(x => x.item)?.item; target = 'intro' in s.e.dataset ? nx : 'end' in s.e.dataset ? pv : nx; q = 'end' in s.e.dataset ? 1 : 0; if ('head' in s.e.dataset) { enter = ss((p - .1) / .5); } }
-  if (target !== cur) { cur = target; const n = items.indexOf(cur); $$('a', years).forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); show(cur); if (!isOrbit && s.item) { note(`#${D.id}/${cur.id}`); } }
+  if (target !== cur) { cur = target; const n = items.indexOf(cur); $$('a', years).forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); show(cur); letGo(); if (!isOrbit && s.item) { note(`#${D.id}/${cur.id}`); } }
   if (!isOrbit && s.e.dataset.intro !== undefined && scrollY > 4) note('#' + D.id);
   setAlt(isOrbit ? 408000 : s.item || 'head' in s.e.dataset ? (cur.alt ?? D.alt) : D.alt); settle();
   shade.classList.toggle('deep', isOrbit && s.orbit === '2');
@@ -154,18 +156,55 @@ function scene(dt, now) {
   const lift = cur.id === 'turtle' ? 6 : 0, az = (az0 + drag[0]) * Math.PI / 180, el = cl(el0 + drag[1] + lift * 0, bench ? 4 : -70, 86) * Math.PI / 180;
   const c = Math.abs(Math.cos(az)), sn = Math.abs(Math.sin(az)), wide = half.x * sn + half.z * c, tall = half.y * Math.cos(el) + (half.x * c + half.z * sn) * Math.abs(Math.sin(el)), deep = half.x * c + half.z * sn;
   let dist = Math.max(wide / (tan * aspect * room), tall / (tan * (mob ? .40 : .60))) + deep * .55; dist *= k * (isOrbit ? .84 : D.id === 'submarines' || D.id === 'airliners' ? 1.09 : 1);
-  const t = now / 1000, air = !bench && !isOrbit && place(D) !== 'sea', b = calm.matches ? 0 : 1; const e = 1 - Math.pow(1 - enter, 3), l = leave * leave; const fade = cl((now - born) / 900);
+  zoom += (zoomTo - zoom) * Math.min(1, dt * 9); const full = dist; dist /= zoom; const near = ss((zoom - 1) / .8);
+  clock += dt * g3.time; const t = clock, air = !bench && !isOrbit && place(D) !== 'sea', b = calm.matches ? 0 : 1; const e = 1 - Math.pow(1 - enter, 3), l = leave * leave; const fade = cl((now - born) / 900);
   let y0 = bench ? half.y : 0; if (cur.id === 'u-85') { y0 = 0; W.sand.position.y = -half.y + .82; }
   const stay = cur.id === 'u-85' || calm.matches; const dir = 1;
   body.position.set(bench || stay ? 0 : dir * (-(1 - e) * 70 + l * 95), y0 + (bench ? (stay ? 0 : ((1 - e) * 26 + l * 26)) : stay ? 0 : (air ? Math.sin(t * .7) * .10 : Math.sin(t * .4) * .06) * b - (1 - e) * 7 + l * 16), 0);
   if (!isOrbit) { const roll = stay || bench ? 0 : ((1 - e) * -.5 + l * -.95 + Math.sin(t * .53) * .018 * b), nose = stay || bench ? 0 : ((1 - e) * .12 + l * .22 + Math.sin(t * .41) * .008 * b) + (place(D) === 'valley' ? -.06 : .02); body.rotation.set(roll, cur.cart ? .55 : 0, nose); }
   veil.style.opacity = cur.id === 'u-85' && s.item && !veilBusy() ? Math.max(1 - enter * 1.2, leave) : veil.dataset.o === undefined ? veil.style.opacity : veil.style.opacity;
-  for (const g of body.userData.spins) { const [ax, rpm] = g.userData.spin; if (!calm.matches) g.rotation[ax] += dt * rpm / 60 * Math.PI * 2 * (Math.abs(rpm) > 700 ? .11 : .5); }
+  for (const l of body.userData.lamps || []) { const f = l.userData.flash, c = (t + (f === 2 ? .55 : 0)) % 1.3; if (f) l.visible = !calm.matches && (c < .05 || (f === 1 && c > .13 && c < .18)); }
+  for (const g of body.userData.spins) { const [ax, rpm] = g.userData.spin; if (!calm.matches) g.rotation[ax] += dt * g3.time * rpm / 60 * Math.PI * 2 * (Math.abs(rpm) > 700 ? .11 : .5); }
   const lx = along * half.x * (cur.id === 'rapier' || bench ? 1 : 1), ly = bench ? y0 * (cur.cart || cur.model === 'minie' ? 1 : .6) : 0; const pos = [Math.cos(az) * Math.cos(el) * dist + lx, Math.sin(el) * dist + ly, Math.sin(az) * Math.cos(el) * dist];
-  const shift = isOrbit ? (mob ? [0, -.16] : [.17, -.06]) : mob ? [0, -.21] : [-(root.clientWidth > 1180 ? .33 : .37) * .5 + .045, -.01];
-  return { s, p, pose: { pos, look: [lx, ly, 0], shift, fov }, half, q: s.item ? q : -1, k: body.userData.k, bench, mob };
+  const shift = (isOrbit ? (mob ? [0, -.16] : [.17, -.06]) : mob ? [0, -.21] : [-(root.clientWidth > 1180 ? .33 : .37) * .5 + .045, -.01]).map(v => v * (1 - near));
+  const held = hold3d(dt, pos, [lx, ly, 0], ly, half, bench, g3);
+  return { s, p, pose: { pos, look: [lx, ly, 0], shift, fov, eye: g3.eye, tele: air || isOrbit ? place(D) === 'valley' ? 1 : g3.tele : 1, glass: g3.on ? mix(.96, full / dist * .45 + .55, near) : 1 }, time: g3.time, half, q: s.item && held < .06 && near < .1 && g3.text > .9 ? q : -1, k: body.userData.k, bench, mob };
 }
 const veilBusy = () => false;
+
+/* ── in 3D: the machine in your hands, and the page that follows them ── */
+let clock = 0, zoom = 1, zoomTo = 1, gliding = null, pulled = null; const turn = new T.Quaternion(), turnTo = new T.Quaternion(), spin = new T.Vector3(), one = new T.Quaternion(), qa = new T.Quaternion(), ax = [new T.Vector3(), new T.Vector3(), new T.Vector3()]; let gripped = 0;
+const twist = (x, y, z) => { for (const [a, v] of [[ax[0], x], [ax[1], y], [ax[2], z]]) turnTo.premultiply(qa.setFromAxisAngle(a, v)); };
+const letGo = () => { turnTo.identity(); spin.set(0, 0, 0); zoomTo = 1; };
+function hold3d(dt, pos, look, ly, half, bench, g3) {
+  ax[2].set(pos[0] - look[0], pos[1] - look[1], pos[2] - look[2]).normalize(); ax[0].set(0, 1, 0).cross(ax[2]).normalize(); ax[1].copy(ax[2]).cross(ax[0]);
+  if (!gripped && spin.lengthSq() > 1e-5) { twist(spin.x * dt, spin.y * dt, spin.z * dt); spin.multiplyScalar(Math.exp(-dt * 1.5)); } turn.slerp(turnTo, 1 - Math.exp(-dt * 16));
+  const a = turn.angleTo(one), up = bench ? ss(a / .5) * Math.max(half.x, half.z) * .62 : 0, p = new T.Vector3(0, ly, 0); W.rig.quaternion.copy(turn); W.rig.position.copy(p).sub(p.clone().applyQuaternion(turn)); W.rig.position.y += up;
+  const U = W.post.U; U.uFrame.value = g3.on ? g3.frame : 0; U.uPrint.value = g3.print; U.uWave.value = g3.wave;
+  const o = (g3.text * (1 - ss((zoom - 1.12) / .5))).toFixed(2); if (main.dataset.o !== o) { main.dataset.o = o; for (const e of [main, shade, years]) e.style.opacity = o; $('#top').style.setProperty('--text', o); }
+  main.style.transform = g3.on ? `translate3d(${(-g3.eye[0] * 20).toFixed(1)}px,${(g3.eye[1] * 14).toFixed(1)}px,0)` : ''; return a;
+}
+const stops = () => $$('.beat', main).flatMap(e => { const y = e.getBoundingClientRect().top + scrollY - main.getBoundingClientRect().top - scrollY, n = Math.max(1, Math.round(e.offsetHeight / innerHeight)); return Array.from({ length: n }, (_, k) => y + k * innerHeight); }).sort((a, b) => a - b);
+function glide(to, v = 0) { gliding = { y: scrollY, v, to: cl(to, 0, root.scrollHeight - innerHeight) }; }
+function glideStep(dt) { const g = gliding; if (!g) return; const w = 6.2; for (let i = 0; i < 2; i++) { g.v += ((g.to - g.y) * w * w - 2 * w * .96 * g.v) * dt / 2; g.y += g.v * dt / 2; } if (Math.abs(g.to - g.y) < .6 && Math.abs(g.v) < 12) { g.y = g.to; gliding = null; } scrollTo(0, g.y); }
+for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, () => gliding = null, { passive: true, capture: true });
+function page(dir, top = 1, from = scrollY) { /* one swipe, one screen; a hard one takes two. At the end it goes on to the next height. */
+  const S = stops(), L = dir > 0 ? S.filter(s => s > from + innerHeight * .2) : S.filter(s => s < from - innerHeight * .2).reverse();
+  if (L.length) return glide(L[Math.min(L.length - 1, top > 3.4 ? 1 : 0)], dir * Math.min(top, 3) * innerHeight * 1.1);
+  const d = DOMAINS[DOMAINS.indexOf(D) + dir]; if (d) location.hash = d.id; else if (dir > 0) location.hash = 'orbit'; else glide(from);
+}
+const G = W ? createWindow({
+  calm,
+  onGesture(g) {
+    gripped = g.grab; if (g.grab) { twist(g.pitch, g.yaw, g.roll); const r = 30; spin.lerp(new T.Vector3(cl(g.pitch * r, -5, 5), cl(g.yaw * r, -5, 5), cl(g.roll * r, -4, 4)), .3); zoomTo = cl(zoomTo * g.zoom, .7, 3.4); return; }
+    if (g.drag) { pulled ??= scrollY; gliding = null; scrollBy(0, g.drag * innerHeight * 1.7); }
+    if (g.flick) { page(Math.sign(g.flick), Math.abs(g.flick), pulled ?? undefined); pulled = null; } else if (g.cancel && pulled !== null) { glide(pulled); pulled = null; }
+    if (g.side) { pulled = null; step(g.side); }
+  },
+  onState(s) { const b = $('#see3d'); root.classList.toggle('in3d', s === 'on'); b.disabled = s === 'asking'; b.setAttribute('aria-pressed', s === 'on'); b.textContent = s === 'on' ? 'Leave 3D' : s === 'asking' ? 'Waiting for the camera' : 'See in 3D'; if (s === 'leaving' || s === 'off') letGo(); gripped = 0; pulled = null; }
+}) : null;
+$('#see3d').addEventListener('click', () => G.on ? G.leave() : G.enter());
+addEventListener('wheel', e => { if (!G?.on || !e.ctrlKey) return; e.preventDefault(); const k = Math.exp(-e.deltaY * .006); zoomTo = cl(zoomTo * k, .7, 3.4); G.zoomed(Math.abs(Math.log(k))); }, { passive: false });
 
 /* ── the true size, drawn beside the machine on its second screen ── */
 const svg = $('#measure'); const MAN = 'M0-1.78a.13.13 0 1 0 .001 0zM-.2-1.46h.4l.06.72h-.12l-.03-.4-.02 1.14h-.17v-.62h-.02v.62h-.17l-.02-1.14-.03.4h-.12z';
@@ -180,16 +219,16 @@ function measure(v) {
 }
 
 /* ── turning it by hand ── */
-{ const c = $('#world'); let on = null; const down = e => { on = [e.clientX, e.clientY, dragTo[0], dragTo[1]]; try { c.setPointerCapture(e.pointerId); } catch { } }; c.addEventListener('pointerdown', down); c.addEventListener('pointermove', e => { if (!on) return; dragTo = [on[2] + (e.clientX - on[0]) * .35, cl(on[3] + (e.clientY - on[1]) * (e.pointerType === 'touch' ? 0 : .25), -80, 80)]; }); for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => on = null); let y0 = 0; addEventListener('scroll', () => { if (Math.abs(scrollY - y0) > innerHeight * .4) { y0 = scrollY; const k = ((dragTo[0] % 360) + 540) % 360 - 180; drag[0] += k - dragTo[0]; dragTo = [0, 0]; } }, { passive: true }); }
+{ const c = $('#world'); let on = null; const down = e => { on = [e.clientX, e.clientY, dragTo[0], dragTo[1]]; try { c.setPointerCapture(e.pointerId); } catch { } }; c.addEventListener('pointerdown', down); c.addEventListener('pointermove', e => { if (!on) return; if (G?.on) G.turned(.02); dragTo = [on[2] + (e.clientX - on[0]) * .35, cl(on[3] + (e.clientY - on[1]) * (e.pointerType === 'touch' ? 0 : .25), -80, 80)]; }); for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => on = null); let y0 = 0; addEventListener('scroll', () => { if (Math.abs(scrollY - y0) > innerHeight * .4) { y0 = scrollY; letGo(); const k = ((dragTo[0] % 360) + 540) % 360 - 180; drag[0] += k - dragTo[0]; dragTo = [0, 0]; } }, { passive: true }); }
 
 /* ── every frame ── */
-const Q = [{ dpr: 1.75, scale: .5, steps: 60 }, { dpr: 1.4, scale: .5, steps: 44 }, { dpr: 1.15, scale: .4, steps: 34 }, { dpr: 1, scale: .33, steps: 26 }, { dpr: .75, scale: .3, steps: 20 }]; let qi = matchMedia('(pointer:coarse)').matches ? 2 : 1, slow = 0, seen = 0;
+const Q = [{ dpr: 2, samples: 4, steps: 70 }, { dpr: 1.5, samples: 4, steps: 64 }, { dpr: 1.2, samples: 4, steps: 52 }, { dpr: 1, samples: 2, steps: 42 }, { dpr: .75, samples: 0, steps: 32 }]; let qi = matchMedia('(pointer:coarse)').matches ? 2 : 1, slow = 0, seen = 0;
 const hold = new URLSearchParams(location.search); if (hold.has('q')) qi = +hold.get('q');
 function fit() { if (!W) return; W.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, Q[qi].dpr)); W.setQuality(Q[qi]); measureAll(); }
 addEventListener('resize', fit); new ResizeObserver(() => measureAll()).observe(main);
-let last = 0; function tick(now) { requestAnimationFrame(tick); const raw = (now - last) / 1000; last = now; const dt = cl(raw, 0, .05); needle(dt); if (view || !W) return; if (document.hidden) return;
-  const v = scene(dt, now); measure(v); W.frame(dt, v?.pose || idle); 
+let last = 0; function tick(now) { requestAnimationFrame(tick); const raw = (now - last) / 1000; last = now; const dt = cl(raw, 0, .05); needle(dt); if (view || !W) return; glideStep(dt); if (document.hidden) return;
+  const v = scene(dt, now); measure(v); W.frame(dt * (v?.time ?? 1), v?.pose || idle); 
   if (!hold.has('q') && raw < .5) { seen++; slow += raw > .030 ? 1 : 0; if (seen >= 50) { if (slow > 30 && qi < Q.length - 1) { qi++; fit(); } seen = slow = 0; } } }
 const idle = { pos: [20, 4, 36], look: [0, 0, 0], shift: [-.12, 0], fov: 32 };
-fit(); go(true); requestAnimationFrame(tick);
-window.safety = { W, get cur() { return cur; }, get body() { return body; } };
+if (!W) $('#see3d').hidden = true; fit(); go(true); requestAnimationFrame(tick);
+window.safety = { W, G, page, get zoom() { return zoom; }, get turn() { return turn; }, hold: { twist, zoom: v => zoomTo = v }, get cur() { return cur; }, get body() { return body; } };
